@@ -76,6 +76,15 @@ def 표_찍기(제목, 표, 단위):
     for 분류 in sorted(표, key=lambda k: -표[k]):
         print("  %-12s %10s %s" % (분류, format(표[분류], ","), 단위))
 
+def 합계_내보내기(묶음, 경로):
+    """분류별 순지출 합계를 큰 금액부터 CSV에 저장한다."""
+    with open(경로, "w", encoding="utf-8-sig", newline="") as 파일:
+        작성기 = csv.writer(파일)
+        작성기.writerow(["분류", "순지출합계(원)"])
+
+        for 분류 in sorted(묶음, key=lambda k: -묶음[k][0]):
+            합계 = 묶음[분류][0]
+            작성기.writerow([분류, 합계])
 
 def 분석하고_출력하기(남김, 설정):
     단위 = 설정["단위"]
@@ -93,7 +102,9 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
-
+    if 설정["이름"] == "소비기록":
+        합계_내보내기(묶음, "소비기록_분류별합계.csv")
+        print("저장 완료: 소비기록_분류별합계.csv")
 
 def main():
     설정 = config.설정()
